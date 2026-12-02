@@ -15,6 +15,10 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  // Brevo (envio por API HTTPS): use quando a hospedagem bloqueia SMTP, como o plano gratuito do Render
+  BREVO_API_KEY: z.string().min(20, "BREVO_API_KEY inválida").optional(),
+  EMAIL_REMETENTE: z.email("EMAIL_REMETENTE inválido").optional(),
+  EMAIL_NOME: z.string().max(80).default("Studio Corte"),
   // Cloudinary (fotos, vídeos e modelos 3D). Sem as três credenciais, o envio usa o armazenamento local.
   CLOUDINARY_CLOUD_NAME: z.string().regex(/^[a-z0-9_-]+$/i, "CLOUDINARY_CLOUD_NAME inválido").optional(),
   CLOUDINARY_API_KEY: z.string().regex(/^\d+$/, "CLOUDINARY_API_KEY inválida").optional(),
@@ -37,5 +41,7 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProd = env.NODE_ENV === "production";
+export const brevoConfigurado = Boolean(env.BREVO_API_KEY && env.EMAIL_REMETENTE);
+if (env.BREVO_API_KEY && !env.EMAIL_REMETENTE) console.warn("[email] BREVO_API_KEY definida sem EMAIL_REMETENTE: o envio pelo Brevo fica desligado.");
 export const smtpConfigurado = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
 export const cloudinaryConfigurado = Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
