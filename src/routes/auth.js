@@ -49,7 +49,12 @@ router.post("/logout", (_req, res) => {
 });
 
 router.post("/recuperar-senha", limiteRecuperacao, validar({ body: recuperarSchema }), async (req, res) => {
-  await solicitarRedefinicao(req.valid.body.email);
+  try {
+    await solicitarRedefinicao(req.valid.body.email);
+  } catch (err) {
+    // Falha no envio não pode mudar a resposta: senão revelaria quais e-mails têm conta.
+    console.error("[email] Falha ao enviar o link de redefinição:", err.message);
+  }
   await registrarLog("conta.recuperacao", { detalhes: { identificador: req.valid.body.email } });
   res.json({
     mensagem: "Se houver uma conta com este e-mail, você receberá um link para redefinir a senha em instantes.",
